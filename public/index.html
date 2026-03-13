@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌱 EcoCycle - Njambre Dashboard</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: #666;
+      font-size: 1.1em;
+      margin-bottom: 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .stat-card .icon {
+      font-size: 2.5em;
+      margin-bottom: 10px;
+    }
+
+    .stat-card .value {
+      font-size: 2em;
+      font-weight: bold;
+      color: #667eea;
+    }
+
+    .stat-card .label {
+      color: #666;
+      font-size: 0.9em;
+      margin-top: 5px;
+    }
+
+    .stages-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 768px) {
+      .stages-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .stage-emoji {
+      font-size: 2em;
+    }
+
+    .stage-title {
+      font-size: 1.4em;
+      font-weight: bold;
+      color: #764ba2;
+    }
+
+    .stage-description {
+      color: #666;
+      margin-bottom: 15px;
+      font-size: 0.95em;
+    }
+
+    .progress-bar {
+      background: #f0f0f0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+
+    .progress-fill {
+      height: 20px;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+      transition: width 0.5s ease;
+    }
+
+    .progress-text {
+      text-align: center;
+      padding: 5px 0;
+      color: white;
+      font-weight: bold;
+      font-size: 0.85em;
+    }
+
+    .items-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .item {
+      background: #f8f9fa;
+      padding: 12px 15px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+      transition: all 0.3s ease;
+    }
+
+    .item:hover {
+      background: #e9ecef;
+      transform: translateX(5px);
+    }
+
+    .item.completed {
+      border-left-color: #28a745;
+      background: #d4edda;
+    }
+
+    .item.in-progress {
+      border-left-color: #ffc107;
+      background: #fff3cd;
+    }
+
+    .item-pending {
+      border-left-color: #dc3545;
+      background: #f8d7da;
+    }
+
+    .item-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .item-description {
+      color: #666;
+      font-size: 0.9em;
+    }
+
+    .item-status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 15px;
+      font-size: 0.8em;
+      margin-top: 8px;
+      font-weight: bold;
+    }
+
+    .item-status.completed {
+      background: #28a745;
+      color: white;
+    }
+
+    .item-status.in-progress {
+      background: #ffc107;
+      color: #333;
+    }
+
+    .item-status.pending {
+      background: #dc3545;
+      color: white;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 1em;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      color: white;
+    }
+
+    .last-updated {
+      text-align: center;
+      color: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin-top: 20px;
+      background: rgba(0,0,0,0.3);
+    }
+
+    #proposal-box, #sprint-box {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      margin-top: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    #proposal-box h2, #sprint-box h2 {
+      color: #764ba2;
+      margin-bottom: 20px;
+    }
+
+    #proposal-content, #sprint-content {
+      white-space: pre-line;
+      line-height: 1.6;
+      color: #555;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 50px;
+      color: white;
+      font-size: 1.5em;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌱 EcoCycle</h1>
+      <p class="subtitle">Dashboard de Mejora Continua - Njambre AI Agent</p>
+      <div class="last-updated">
+        Última actualización: <span id="last-update">Cargando...</span>
+      </div>
+    </header>
+
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Cargando dashboard...</p>
+    </div>
+
+    <div id="dashboard" style="display: none;">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="icon">🎯</div>
+          <div class="value" id="total-capabilities">0</div>
+          <div class="label">Capacidades</div>
+        </div>
+        <div class="stat-card">
+          <div class="icon">🌿</div>
+          <div class="value" id="pending-improvements">0</div>
+          <div class="label">Mejoras Pendientes</div>
+        </div>
+        <div class="stat-card">
+          <div class="icon">🌳</div>
+          <div class="value" id="active-implementations">0</div>
+          <div class="label">Implementaciones Activas</div>
+        </div>
+        <div class="stat-card">
+          <div class="icon">🍂</div>
+          <div class="value" id="accumulated-knowledge">0</div>
+          <div class="label">Conocimientos</div>
+        </div>
+      </div>
+
+      <div class="stages-container" id="stages-container">
+        <!-- Stages will be loaded here -->
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="loadDashboard()">🔄 Actualizar</button>
+        <button class="btn btn-secondary" onclick="loadNextImprovement()">💡 Siguiente Mejora</button>
+        <button class="btn btn-success" onclick="createSprint()">🚀 Crear Sprint</button>
+      </div>
+
+      <div id="proposal-box" style="display: none;">
+        <h2>💡 Siguiente Mejora Sugerida</h2>
+        <div id="proposal-content"></div>
+      </div>
+
+      <div id="sprint-box" style="display: none;">
+        <h2>🚀 Plan de Mejora (8h Sprint)</h2>
+        <div id="sprint-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let lastUpdate = new Date();
+
+    async function loadDashboard() {
+      try {
+        const response = await fetch('/api/eco-cycle');
+        const data = await response.json();
+
+        if (data.success) {
+          renderDashboard(data.summary);
+        } else {
+          console.error('Error loading dashboard:', data.error);
+        }
+      } catch (error) {
+        console.error('Error loading dashboard:', error);
+      }
+    }
+
+    function renderDashboard(summary) {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+
+      // Update stats
+      const statsMatch = summary.match(/• Total capacidades: (\d+)/);
+      if (statsMatch) {
+        document.getElementById('total-capabilities').textContent = statsMatch[1];
+      }
+
+      const pendingMatch = summary.match(/• Mejoras pendientes: (\d+)/);
+      if (pendingMatch) {
+        document.getElementById('pending-improvements').textContent = pendingMatch[1];
+      }
+
+      const activeMatch = summary.match(/• Implementaciones activas: (\d+)/);
+      if (activeMatch) {
+        document.getElementById('active-implementations').textContent = activeMatch[1];
+      }
+
+      const knowledgeMatch = summary.match(/• Conocimientos acumulados: (\d+)/);
+      if (knowledgeMatch) {
+        document.getElementById('accumulated-knowledge').textContent = knowledgeMatch[1];
+      }
+
+      // Render stages
+      renderStages(summary);
+
+      // Update timestamp
+      lastUpdate = new Date();
+      document.getElementById('last-update').textContent = 
+        lastUpdate.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderStages(summary) {
+      const container = document.getElementById('stages-container');
+      container.innerHTML = '';
+
+      const stages = [
+        {
+          emoji: '🌱',
+          title: 'Semilla',
+          description: 'Habilidades instaladas y sus capacidades fundamentales',
+          pattern: /🌱 \*\*Semilla\*\* - ([^\n]+)/,
+        },
+        {
+          emoji: '🌿',
+          title: 'Brote',
+          description: 'Sugerencias de mejora y nuevas ideas',
+          pattern: /🌿 \*\*Brote\*\* - ([^\n]+)/,
+        },
+        {
+          emoji: '🌳',
+          title: 'Crecimiento',
+          description: 'Implementaciones en progreso',
+          pattern: /🌳 \*\*Crecimiento\*\* - ([^\n]+)/,
+        },
+        {
+          emoji: '🍂',
+          title: 'Compost',
+          description: 'Aprendizaje acumulado y mejores prácticas',
+          pattern: /🍂 \*\*Compost\*\* - ([^\n]+)/,
+        },
+      ];
+
+      stages.forEach(stage => {
+        const match = summary.match(stage.pattern);
+        if (match) {
+          const stageHtml = createStageCard(stage, match[1]);
+          container.innerHTML += stageHtml;
+        }
+      });
+    }
+
+    function createStageCard(stage, content) {
+      let progress = 0;
+      const progressMatch = content.match(/Progreso: \[█+░+\]+ (\d+)%/);
+      if (progressMatch) {
+        progress = parseInt(progressMatch[1]);
+      }
+
+      let items = [];
+      const itemsMatch = content.match(/Items: (\d+)\/(\d+) completados/);
+      const completedItems = itemsMatch ? parseInt(itemsMatch[1]) : 0;
+
+      return `
+        <div class="stage-card">
+          <div class="stage-header">
+            <span class="stage-emoji">${stage.emoji}</span>
+            <span class="stage-title">${stage.title}</span>
+          </div>
+          <div class="stage-description">${stage.description}</div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: ${progress}%"></div>
+            <div class="progress-text">${progress}%</div>
+          </div>
+          <div style="margin-top: 15px; color: #666;">
+            ${completedItems} items completados
+          </div>
+        </div>
+      `;
+    }
+
+    async function loadNextImprovement() {
+      try {
+        const response = await fetch('/api/eco-cycle/next');
+        const data = await response.json();
+
+        if (data.success) {
+          document.getElementById('proposal-box').style.display = 'block';
+          document.getElementById('proposal-content').innerHTML = 
+            formatMarkdown(data.proposal);
+          document.getElementById('sprint-box').style.display = 'none';
+        } else {
+          console.error('Error loading improvement:', data.error);
+        }
+      } catch (error) {
+        console.error('Error loading improvement:', error);
+      }
+    }
+
+    async function createSprint() {
+      try {
+        const response = await fetch('/api/eco-cycle/sprint?hours=8');
+        const data = await response.json();
+
+        if (data.success) {
+          document.getElementById('sprint-box').style.display = 'block';
+          document.getElementById('sprint-content').innerHTML = 
+            formatMarkdown(data.sprint);
+          document.getElementById('proposal-box').style.display = 'none';
+        } else {
+          console.error('Error creating sprint:', data.error);
+        }
+      } catch (error) {
+        console.error('Error creating sprint:', error);
+      }
+    }
+
+    function formatMarkdown(text) {
+      return text
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/---/g, '<hr style="margin: 20px 0; border: none; border-top: 1px solid #ddd;">')
+        .replace(/\n/g, '<br>');
+    }
+
+    // Auto-refresh every 30 seconds
+    setInterval(loadDashboard, 30000);
+
+    // Initial load
+    loadDashboard();
+  </script>
+</body>
+</html>
